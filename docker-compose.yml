@@ -1,0 +1,27 @@
+x-default-opts: &default-opts
+  restart: unless-stopped
+  tty: true
+  stdin_open: true
+  privileged: false
+  ipc: private
+
+services:
+  unsloth:
+    <<: *default-opts
+    image: unsloth/unsloth:2025.8.10-main-repo-pt2.7.0-cu12.6_xformers033-flex_attention-gptoss
+    container_name: unsloth
+    env_file:
+      - .env
+    deploy:
+      resources:
+        reservations:
+          devices:
+          - driver: nvidia
+            count: "all"
+            capabilities: [gpu]
+    ports:
+      - "${JUPYTER_PORT:-8080}:${JUPYTER_PORT:-8080}"
+      - "2222:22"
+    volumes:
+      - ./.cache:/workspace/.cache
+      - ./work:/workspace/work
